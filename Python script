@@ -1,0 +1,46 @@
+from scipy.integrate import solve_ivp
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+#parameters
+V=2500 #2500 metre cube
+C_0=5 #initial concentration g/m^3 normal 
+C_in=40 #g/m^3
+Q_in=250 #flow rate in m^3/day
+Q_out=250 #flow rate out    
+k=0.05 #decay constant day^-1
+
+
+
+#Mathematical model
+def fun(t, C):
+    dCdt = (Q_in*C_in/V)-(Q_out*C/V) - (k*C)
+    return dCdt
+
+# 2. Set time span, initial conditions, and optional evaluation points
+t_span = (0, 100)
+y0 = [C_0]  # Initial concentration
+t_eval = np.linspace(0, 10, 100)
+
+
+
+sol = solve_ivp(fun, t_span, y0)
+
+
+# 4. Access results
+t = sol.t          # 1D array of time points
+C = sol.y[0]       # Concentration over time (sol.y has shape (n_equations, n_points))
+    
+df=pd.DataFrame({'Time': t, 'Concentration': C})
+
+print(df)
+print(sol)
+print(t,C)
+#plot
+x= df['Time']
+y= df['Concentration']
+plt.plot(x,y)
+plt.xlabel('Time (days)')
+plt.ylabel('Concentration (g/m^3)')
+plt.title('Concentration vs Time')
+plt.show()
